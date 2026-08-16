@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡面工作台 · 深潜声呐</title>
+<style>
+:root { --deep:#04101f; --ink:#e8f2ff; --dim:rgba(232,242,255,.6); --cyan:#5ad7ff; --gold:#ffd98a;
+  --glass:rgba(8,26,52,.62); --border:rgba(140,200,255,.22); }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { min-height:100vh; background:radial-gradient(ellipse 120% 60% at 50% -10%, rgba(24,66,122,.5), transparent 60%), linear-gradient(180deg,#0a2444,#04101f); color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; padding:34px 26px 60px; }
+h1 { font-family:"Songti SC","SimSun",serif; font-weight:400; letter-spacing:8px; font-size:30px; text-align:center; }
+.sub { text-align:center; color:var(--dim); font-size:13px; letter-spacing:3px; margin:8px 0 30px; }
+#grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:16px; max-width:1100px; margin:0 auto; }
+.slot { position:relative; aspect-ratio:3/4; border-radius:14px; overflow:hidden; cursor:pointer;
+  background:rgba(140,200,255,.04); border:1.5px solid var(--border); transition:all .22s; }
+.slot:hover { transform:translateY(-4px); box-shadow:0 10px 26px rgba(30,120,220,.35); }
+.slot img { width:100%; height:100%; object-fit:cover; display:block; }
+.slot .icon { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:46px;
+  background:radial-gradient(circle at 50% 40%, rgba(90,150,220,.25), rgba(10,30,60,.6)); }
+.slot .name { position:absolute; left:0; right:0; bottom:0; padding:14px 6px 6px; font-size:11px; text-align:center;
+  letter-spacing:1px; background:linear-gradient(transparent, rgba(2,8,18,.94)); }
+.slot .rar { position:absolute; top:7px; left:7px; font-size:9px; letter-spacing:2px; padding:2px 8px; border-radius:8px; background:rgba(2,8,18,.75); font-weight:700; }
+.slot .hint { position:absolute; top:7px; right:7px; font-size:9px; color:var(--dim); background:rgba(2,8,18,.7); border-radius:8px; padding:2px 7px; }
+.slot.preview .hint { color:#7fe0a0; }
+#tips { max-width:1100px; margin:34px auto 0; background:var(--glass); border:1px solid var(--border); border-radius:16px; padding:18px 24px; font-size:13px; line-height:1.9; color:var(--dim); }
+#tips b { color:var(--cyan); }
+</style>
+</head>
+<body>
+<h1>卡面工作台</h1>
+<p class="sub">点击卡槽，从本地选一张 AI 图预览卡面效果（不修改游戏文件）</p>
+<div id="grid"></div>
+<div id="tips">
+  <b>怎么用：</b>① 点卡槽 → 选本地图片 → 卡框内实时预览，右上角变绿表示"预览中"，再点一下换图；② 构图满意后按 <b>ART_SPEC.md</b> 规范重命名放进 assets/；③ 编辑 <b>cards-data.js</b> 加条目；④ 刷新游戏抽卡验证。<br>
+  <b>稀有度边框色：</b>R 青 · SR 紫 · SSR 金（正式游戏里边框会发光）。
+</div>
+<script src="cards-data.js"></script>
+<script>
+const RC = window.RARITY_CFG;
+const grid = document.getElementById("grid");
+for (const c of window.CARD_DB) {
+  const div = document.createElement("div");
+  div.className = "slot";
+  div.style.borderColor = RC[c.rarity].color;
+  div.style.boxShadow = `0 0 14px ${RC[c.rarity].glow}`;
+  div.innerHTML = (c.img ? `<img src="${c.img}">` : `<div class="icon">${c.icon}</div>`)
+    + `<div class="rar" style="color:${RC[c.rarity].color}">${RC[c.rarity].label}</div>`
+    + `<div class="hint">点击预览</div>`
+    + `<div class="name">${c.name}</div>`;
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.style.display = "none";
+  div.addEventListener("click", () => input.click());
+  input.addEventListener("change", () => {
+    const f = input.files[0];
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    div.querySelector("img")?.remove();
+    div.querySelector(".icon")?.remove();
+    const img = document.createElement("img");
+    img.src = url;
+    div.insertBefore(img, div.firstChild);
+    div.classList.add("preview");
+    div.querySelector(".hint").textContent = "预览中：" + (f.name.length > 10 ? f.name.slice(0, 10) + "…" : f.name);
+  });
+  document.body.appendChild(input);
+  grid.appendChild(div);
+}
+</script>
+</body>
+</html>

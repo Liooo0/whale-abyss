@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>深潜声呐 · 构筑版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="hud-top">
+    <div class="hud-pill" id="hud-time">00:00</div>
+    <div id="hud-hearts"></div>
+    <div class="hud-pill" id="hud-wave">第 1 波</div>
+  </div>
+  <div id="hud-left">
+    <div class="hud-pill hud-kills" id="hud-kills">击杀 0</div>
+    <div class="hud-pill hud-level" id="hud-level">Lv 1</div>
+    <div id="hud-xp-bar"><div id="hud-xp-fill"></div></div>
+  </div>
+  <div id="hud-sonar-wrap">
+    <div id="hud-sonar-label">声呐</div>
+    <div id="hud-sonar-bar"><div id="hud-sonar-fill"></div></div>
+  </div>
+  <div id="hud-dash">冲刺 <span id="hud-dash-dot">●</span></div>
+  <div id="hud-hint">WASD 移动 · 空格 声呐 · Shift 冲刺 · 击杀收集光珠升级</div>
+</div>
+
+<!-- 升级三选一 -->
+<div id="levelup" class="hidden">
+  <div id="levelup-inner">
+    <div id="levelup-title">✦ 突破 · 选择一项 ✦</div>
+    <div id="cards"></div>
+    <div class="lv-hint">点击卡片选择 · 按 1 / 2 / 3</div>
+  </div>
+</div>
+
+<!-- 深潜打捞站 -->
+<div id="salvage" class="hidden">
+  <div id="salvage-inner">
+    <div id="salvage-head">
+      <h2>深潜打捞站</h2>
+      <div id="salvage-equip-preview">
+        <img id="salvage-preview-img" src="assets/whale-full.png" alt="当前皮肤">
+        <span id="salvage-preview-name">鲸鱼娘 · 深渊回响</span>
+      </div>
+      <div id="salvage-stats">
+        <span>打捞券 <b id="salvage-tickets">0</b></span>
+        <span>今日免费 <b id="salvage-free">0/5</b></span>
+        <span>收集 <b id="salvage-collect">0/14</b></span>
+      </div>
+      <button id="salvage-close">✕</button>
+    </div>
+    <div id="salvage-draw-btns">
+      <button id="draw-one">单抽 · 今日免费</button>
+      <button id="draw-ten">连抽 ×10 · 10 券</button>
+    </div>
+    <p class="salvage-note">免费打捞每日 5 次 · 券不过期 · 无绝版 · 重复卡转化为深潜点</p>
+    <div id="album"></div>
+  </div>
+</div>
+
+<!-- 装备反馈 toast -->
+<div id="toast" class="hidden"></div>
+
+<!-- 打捞揭示 -->
+<div id="reveal" class="hidden">
+  <div id="reveal-inner">
+    <div id="reveal-cards"></div>
+    <div id="reveal-tip">点击任意处关闭</div>
+  </div>
+</div>
+
+<!-- 主菜单 -->
+<div id="menu">
+  <div id="menu-inner">
+    <div id="menu-text">
+      <div class="brand-tag">DEEP BLUE STARSONG</div>
+      <h1>深潜声呐</h1>
+      <p class="sub">在黑暗的深海里，用声呐照亮猎食者</p>
+      <div id="menu-btns">
+        <button id="start-btn">潜入深海</button>
+        <button id="challenge-btn">每日挑战</button>
+        <button id="salvage-btn">深潜打捞站</button>
+      </div>
+      <div class="keys">WASD 移动 · 空格 声呐 · Shift 冲刺 · 攻击全自动</div>
+      <div id="meta-box">
+        <div id="meta-title">深潜工坊
+          <span id="meta-pts">深潜点 0</span>
+          <span id="meta-tickets">打捞券 0</span>
+          <span id="meta-collect">收集 0/8</span>
+        </div>
+        <div id="meta-record">最佳 <span id="meta-best">0:00 · 0杀</span> · 挑战最佳 <span id="meta-chbest">0</span> 杀 · 今日 <span id="meta-chstate">未完成</span></div>
+        <div id="workshop"></div>
+      </div>
+    </div>
+    <img id="menu-portrait" src="assets/whale-full.png" alt="鲸鱼娘">
+  </div>
+</div>
+<div id="menu-outfit">当前装扮：鲸鱼娘 · 深渊回响</div>
+
+<!-- 死亡结算 -->
+<div id="dead" class="hidden">
+  <div id="dead-inner">
+    <div id="dead-newrecord" class="hidden">★ 新纪录！</div>
+    <h2>你被深海吞没了</h2>
+    <div class="dead-stats">
+      <div><span id="dead-time-label">存活</span><b id="dead-time">00:00</b></div>
+      <div><span id="dead-kills-label">击杀</span><b id="dead-kills">0</b></div>
+      <div><span id="dead-wave-label">波次</span><b id="dead-wave">1</b></div>
+      <div><span id="dead-pts-label">深潜点</span><b id="dead-pts">+0</b></div>
+      <div><span id="dead-tickets-label">打捞券</span><b id="dead-tickets">+0</b></div>
+    </div>
+    <div class="dead-total">累计深潜点：<span id="dead-total">0</span> · 打捞券：<span id="dead-tickets-total">0</span></div>
+    <img id="dead-portrait" src="assets/whale-full.png" alt="鲸鱼娘">
+    <div id="dead-btns">
+      <button id="restart-btn">再潜一次</button>
+      <button id="menu-btn">回到海面</button>
+    </div>
+    <p class="dead-note" id="dead-note">声呐是眼睛，黑暗是猎场。</p>
+  </div>
+</div>
+
+<script src="cards-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
