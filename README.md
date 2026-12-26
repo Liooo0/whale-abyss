@@ -1,5 +1,10 @@
 # 深潜声呐 · 构筑版
 
+[![Play Live](https://img.shields.io/badge/Play_Now-GitHub_Pages-2ea44f?style=flat-square)](https://liooo0.github.io/whale-abyss/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+
+👉 **在线试玩**：<https://liooo0.github.io/whale-abyss/>（纯原生 HTML5 Canvas，无需安装）
+
 **核心动词**：黑暗深海里，手动声呐照亮敌人，走位 + 冲刺 + 自动攻击。
 **耐玩引擎**：击杀掉光珠 → 升级三选一 → 每局不同 Build → 结算得打捞券 → 打捞立绘卡。
 **局外收集**：每日免费打捞 5 次，券不过期、无绝版、重复卡转化为深潜点（福利多）。
